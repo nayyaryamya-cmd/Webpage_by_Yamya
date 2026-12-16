@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>love.sh</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0b100c;
+            color: #80ff9c;
+            font: 15px/1.7 "Courier New", monospace;
+            padding: 60px 16px 40px;
+            overflow-x: hidden;
+        }
+
+
+        #aura {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            border: 1px solid #ffd36b;
+            background: #0b100c;
+            color: #ffd36b;
+        }
+
+
+        #start {
+            display: block;
+            margin: 35vh auto 0;
+            padding: 12px 20px;
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 1px solid currentColor;
+            cursor: pointer;
+        }
+
+
+        .line {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .code {
+            color: #ff79c6;
+        }
+
+        .wish {
+            color: #ffd36b;
+            font-size: 24px;
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 8px;
+            height: 12px;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="aura">LOVE:<b id="score">0</b></div>
+    <button id="start"> $ ./run_love.sh</button>
+    <main id="terminal" aria-live="polite"></main>
+    <script>
+
+        const NAME = "Mom&Dad";
+
+        const logs = [
+            "$ sudo apt install yamya-loves-whom-the-most",
+            "[ OK ] Reading package lists... Done",
+            "[ OK ] Loading dataset... 1 outlier found (legend mitthiye human)",
+            "[ OK ] Running evals... 0 hallucinations",
+            "[ OK ] Loading weights: love.safetensors",
+            "[ OK ] Love check... +9999 (no cap)",
+        ];
+
+        const code = [
+            "$ Mom&Dad.js",
+            `const person = "${NAME}";`,
+            "if (yamya loves most === Mom&Dad) {",
+            "  person.level++;",
+            "  return celebrate({ cake: true, bugs: 0 });",
+            "}",
+        ];
+        // ------------------------
+
+        const terminal = document.getElementById("terminal");
+        const score = document.getElementById("score");
+        const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+        function print(text, style = "") {
+            const line = document.createElement("div");
+            line.className = "line " + style;
+            line.textContent = text;
+            terminal.appendChild(line);
+            window.scrollTo(0, document.body.scrollHeight);
+            return line;
+        }
+
+        async function train() {
+            print("Fine-tuning Love-check-LLM:");
+            const bar = print("");
+            for (let i = 0; i <= 20; i++) {
+                const percent = i * 5;
+                const loss = (1 - i / 20.5).toFixed(4);
+                bar.textContent =
+                    "█".repeat(i) + "░".repeat(20 - i) + ` ${percent}%\nloss=${loss}`;
+                score.textContent = (percent * 1039).toLocaleString();
+                await sleep(150);
+            }
+            print("[ OK ] Training complete.");
+        }
+
+        function confetti() {
+            const colors = ["#ffd36b", "#ff79c6", "#6bc8ff", "#80ff9c"];
+            for (let i = 0; i < 80; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti";
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.background = colors[i % colors.length];
+                piece.style.animationDelay = Math.random() * 2 + "s";
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 6000);
+            }
+        }
+
+        async function run() {
+            document.getElementById("start").remove();
+            for (const text of logs) {
+                print(text);
+                await sleep(600);
+            }
+            await train();
+            for (const text of code) {
+                print(text, "code");
+                await sleep(400);
+            }
+            print(`Yamya loves ${NAME}! 🎂 the most in the world`);
+            window.scrollTo(0, document.body.scrollHeight);
+            confetti();
+        }
+
+        document.getElementById("start").addEventListener("click", run);
+    </script>
+</body>
+
+</html>
